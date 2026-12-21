@@ -1,0 +1,172 @@
+/* Hallmark · shape: app screen · genre: playful · theme: Hum (deal 2/3, seed tic-tac-toe-react-next-game-4479·be878705·2026-12-21·r0)
+ * nav: top bar (Play, Customize, Rules) · signature: tactile 3x3 card-stock game board · states: empty, active, win, draw
+ * axes: light/rounded-sans/chromatic-yellow · posture: full-palette · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: R, trimmed extra chrome so the 3x3 card-stock board and scoreboard stay visible in one viewport */
+.stock-btn {
+  --edge: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-stock);
+  font-weight: 600;
+  font-size: var(--text-md);
+  white-space: nowrap;
+  cursor: pointer;
+  background-color: transparent;
+  color: var(--color-ink);
+  box-shadow: 0 var(--edge) 0 0 var(--color-edge);
+  transition: transform var(--dur-micro) var(--ease-snap),
+    box-shadow var(--dur-micro) var(--ease-snap),
+    background-color var(--dur-micro) var(--ease-snap);
+}
+
+.stock-btn--primary {
+  --edge: 5px;
+  border: 0;
+  background-color: var(--color-accent);
+  background-image: var(--grain), var(--fibre);
+  color: var(--color-accent-ink);
+  box-shadow: 0 var(--edge) 0 0 var(--color-accent-deep);
+  transition: transform var(--dur-short) var(--ease-spring),
+    box-shadow var(--dur-short) var(--ease-spring);
+}
+
+.stock-btn--sm {
+  --edge: 3px;
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  font-size: var(--text-sm);
+}
+
+.stock-btn:disabled {
+  background-color: var(--color-paper-2);
+  color: var(--color-muted);
+  opacity: 0.65;
+  cursor: not-allowed;
+  --edge: 2px;
+  transform: translateY(2px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stock-btn:not(:disabled):hover {
+    --edge: 6px;
+    transform: translateY(-2px);
+  }
+  .stock-btn--primary:not(:disabled):hover {
+    --edge: 7px;
+  }
+}
+
+.stock-btn:not(:disabled):active {
+  --edge: 1px;
+  transform: translateY(4px);
+}
+
+.pill-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.stock-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  background-color: transparent;
+  color: var(--color-ink-2);
+  transition: background-color var(--dur-micro) var(--ease-snap),
+    color var(--dur-micro) var(--ease-snap),
+    border-color var(--dur-micro) var(--ease-snap),
+    transform var(--dur-micro) var(--ease-snap);
+}
+
+.stock-pill[data-active="true"] {
+  background-color: var(--color-pill-active-bg);
+  color: var(--color-pill-active-ink);
+  border-color: var(--color-pill-active-bg);
+}
+
+.stock-pill:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 40rem) {
+  .stock-pill--icon {
+    min-width: 40px;
+    padding: 0 var(--space-xs);
+  }
+}
+
+.stock-choice-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-sm) var(--space-md);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-stock);
+  text-align: left;
+  cursor: pointer;
+  background-color: transparent;
+  color: var(--color-ink);
+  transition: background-color var(--dur-micro) var(--ease-snap),
+    color var(--dur-micro) var(--ease-snap),
+    border-color var(--dur-micro) var(--ease-snap),
+    transform var(--dur-micro) var(--ease-snap);
+}
+
+.stock-choice-row[data-active="true"] {
+  background-color: var(--color-pill-active-bg);
+  color: var(--color-pill-active-ink);
+  border-color: var(--color-pill-active-bg);
+}
+
+.stock-choice-row:active {
+  transform: translateY(1px);
+}
+
+.hum-well {
+  padding: var(--space-lg);
+  border-radius: var(--radius-card);
+  background-color: var(--color-paper-2);
+  background-image: var(--grain);
+}
+
+.hum-highlight {
+  background-color: color-mix(in oklab, var(--color-accent) 58%, transparent);
+  color: var(--color-ink);
+  padding: 0 var(--space-2xs);
+  border-radius: var(--space-2xs);
+  box-decoration-break: clone;
+}
+
+.kbd-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 var(--space-xs);
+  border-radius: var(--space-xs);
+  background-color: var(--color-card);
+  border: var(--rule-hair) solid var(--color-rule);
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink);
+}

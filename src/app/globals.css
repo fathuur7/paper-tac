@@ -1,26 +1,103 @@
+/* Hallmark · shape: app screen · genre: playful · theme: Hum (deal 2/3, seed tic-tac-toe-react-next-game-4479·be878705·2026-12-21·r0)
+ * nav: top bar (Play, Customize, Rules) · signature: tactile 3x3 card-stock game board · states: empty, active, win, draw
+ * axes: light/rounded-sans/chromatic-yellow · posture: full-palette · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: R, trimmed extra chrome so the 3x3 card-stock board and scoreboard stay visible in one viewport */
 @import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/base.css" layer(base);
+@import "../styles/controls.css";
+@import "../styles/board.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+body {
+  background-color: var(--color-paper);
+  background-image: var(--grain), var(--fibre);
+  color: var(--color-ink);
+  font-weight: 500;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky-nav);
+  background-color: var(--color-paper);
+  background-image: var(--grain);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.top-nav-inner {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: 600;
+  font-size: var(--text-lg);
+  letter-spacing: var(--tracking-display);
+  text-decoration: none;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-snap),
+    color var(--dur-micro) var(--ease-snap);
+}
+
+.nav-link[data-active="true"] {
+  background-color: var(--color-pill-active-bg);
+  color: var(--color-pill-active-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:not([data-active="true"]):hover {
+    background-color: var(--color-paper-2);
+    color: var(--color-ink);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (max-width: 40rem) {
+  .top-nav-inner {
+    gap: var(--space-xs);
+  }
+
+  .brand-mark {
+    font-size: var(--text-md);
+  }
+
+  .nav-links {
+    gap: var(--space-2xs);
+  }
+
+  .nav-link {
+    padding: 0 var(--space-xs);
+    font-size: var(--text-xs);
+  }
 }

@@ -1,0 +1,110 @@
+/* Board tray, 3x3 card-stock tiles & winning overlay (Hum) */
+.board-tray {
+  position: relative;
+  width: 100%;
+  max-width: 448px;
+  padding: var(--space-md);
+  border-radius: var(--radius-card);
+  background-color: var(--color-tray);
+  background-image: var(--grain), var(--fibre);
+}
+
+.board-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.board-cell {
+  --cell-edge: 5px;
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-stock);
+  background-color: var(--color-card);
+  background-image: var(--grain), var(--fibre);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 var(--rule-hair) var(--color-rule),
+    0 var(--cell-edge) 0 0 var(--color-edge);
+  cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-snap),
+    box-shadow var(--dur-micro) var(--ease-snap),
+    background-color var(--dur-short) var(--ease-snap);
+}
+
+.board-cell[data-mark="X"] {
+  background-color: var(--color-p1-bg);
+  color: var(--color-p1-ink);
+  box-shadow: 0 var(--cell-edge) 0 0 var(--color-p1-edge);
+  cursor: default;
+}
+
+.board-cell[data-mark="O"] {
+  background-color: var(--color-p2-bg);
+  color: var(--color-p2-ink);
+  box-shadow: 0 var(--cell-edge) 0 0 var(--color-p2-edge);
+  cursor: default;
+}
+
+.board-cell[data-winning="true"] {
+  background-color: var(--color-win-bg);
+  color: var(--color-win-ink);
+  box-shadow: 0 var(--cell-edge) 0 0 var(--color-win-edge);
+}
+
+.board-cell[data-dimmed="true"] {
+  opacity: 0.62;
+}
+
+.board-cell:disabled {
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .board-cell[data-interactive="true"]:hover {
+    --cell-edge: 7px;
+    transform: translateY(-2px);
+  }
+}
+
+.board-cell[data-interactive="true"]:active {
+  --cell-edge: 1px;
+  transform: translateY(4px);
+}
+
+.cell-ghost {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-micro) var(--ease-snap);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .board-cell[data-interactive="true"]:hover .cell-ghost {
+    opacity: 0.24;
+  }
+}
+
+.cell-key-hint {
+  position: absolute;
+  top: var(--space-xs);
+  left: var(--space-xs);
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.winning-strike-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: var(--z-raised);
+}
