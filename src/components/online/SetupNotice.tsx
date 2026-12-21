@@ -57,7 +57,8 @@ export function SetupNotice() {
         </dl>
 
         <p className="text-sm text-muted">
-          No database tables are needed. Rooms sync through Realtime Broadcast and Presence only.
+          Apply <code className="env-code">supabase/migrations/001_authoritative_rooms.sql</code>{" "}
+          and enable Anonymous Sign-Ins in Supabase Auth so turns validate server-side.
         </p>
       </motion.section>
 

@@ -10,6 +10,7 @@ interface RoomHeaderProps {
   readonly roomCode: string;
   readonly role: RoomRole | null;
   readonly status: ConnectionStatus;
+  readonly opponentSeated: boolean;
   readonly opponentConnected: boolean;
   readonly peerCount: number;
   readonly spectatorCount: number;
@@ -28,6 +29,7 @@ function getRoleLabel(role: RoomRole | null): string {
 function getPresenceStatus(
   status: ConnectionStatus,
   role: RoomRole | null,
+  opponentSeated: boolean,
   opponentConnected: boolean,
   peerCount: number,
   spectatorCount: number,
@@ -45,17 +47,19 @@ function getPresenceStatus(
       tone: "live",
     };
   }
+  if (!opponentSeated) return { text: "Waiting for Player 2", tone: "neutral" };
   if (opponentConnected) {
     const suffix = spectatorCount > 0 ? `, ${spectatorCount} watching` : "";
     return { text: `Connected, opponent joined${suffix}`, tone: "live" };
   }
-  return { text: "Connected, waiting for opponent", tone: "neutral" };
+  return { text: "Opponent offline, seat held", tone: "neutral" };
 }
 
 export function RoomHeader({
   roomCode,
   role,
   status,
+  opponentSeated,
   opponentConnected,
   peerCount,
   spectatorCount,
@@ -114,6 +118,7 @@ export function RoomHeader({
   const presence = getPresenceStatus(
     status,
     role,
+    opponentSeated,
     opponentConnected,
     peerCount,
     spectatorCount,

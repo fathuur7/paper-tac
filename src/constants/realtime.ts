@@ -8,4 +8,4 @@ export const ROOM_CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 
 export const CHANNEL_PREFIX = "paper-tac:room:";
 
-export const ROOM_BROADCAST_EVENT = "room_event";
+export const ONLINE_ROOMS_TABLE = "online_rooms";

@@ -136,6 +136,16 @@
   color: var(--color-error);
 }
 
+.online-helper[data-tone="live"] {
+  color: var(--color-win-ink);
+}
+
+.stock-btn--consent {
+  border-color: var(--color-win-edge);
+  color: var(--color-win-ink);
+  box-shadow: 0 var(--edge) 0 0 var(--color-win-edge);
+}
+
 .env-code {
   display: inline-block;
   padding: var(--space-3xs) var(--space-xs);

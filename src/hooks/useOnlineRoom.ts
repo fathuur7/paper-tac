@@ -11,11 +11,10 @@ import {
   createOnlineRoomController,
   type OnlineRoomController,
 } from "@/lib/realtime/roomController";
-import type { ProtocolEventKind } from "@/lib/realtime/roomProtocol";
 import { createIdleRoomState } from "@/lib/realtime/roomSession";
 import { isSupabaseConfigured } from "@/lib/realtime/supabaseClient";
 import type { Player } from "@/types/game";
-import type { OnlineRoomState, UseOnlineRoomReturn } from "@/types/realtime";
+import type { OnlineRoomState, RoomCueKind, UseOnlineRoomReturn } from "@/types/realtime";
 
 export type { UseOnlineRoomReturn } from "@/types/realtime";
 
@@ -38,7 +37,7 @@ export function useOnlineRoom(soundEnabled: boolean): UseOnlineRoomReturn {
     };
   }, []);
 
-  const playCue = useCallback((event: ProtocolEventKind, actor?: Player) => {
+  const playCue = useCallback((event: RoomCueKind, actor?: Player) => {
     if (!soundEnabledRef.current) return;
     if (event === "win") playWinSound();
     else if (event === "draw") playDrawSound();
@@ -55,19 +54,20 @@ export function useOnlineRoom(soundEnabled: boolean): UseOnlineRoomReturn {
 
   const createRoom = useCallback(() => getController().createRoom(), [getController]);
   const joinRoom = useCallback((code: string) => getController().joinRoom(code), [getController]);
-  const leaveRoom = useCallback(() => {
-    controllerRef.current?.leaveRoom();
-  }, []);
+  const leaveRoom = useCallback(
+    () => controllerRef.current?.leaveRoom() ?? Promise.resolve(),
+    [],
+  );
   const playOnlineCell = useCallback(
-    (index: number) => controllerRef.current?.playOnlineCell(index) ?? false,
+    (index: number) => controllerRef.current?.playOnlineCell(index) ?? Promise.resolve(false),
     [],
   );
   const startOnlineNewGame = useCallback(
-    () => controllerRef.current?.startOnlineNewGame() ?? false,
+    () => controllerRef.current?.startOnlineNewGame() ?? Promise.resolve(false),
     [],
   );
   const resetOnlineScores = useCallback(
-    () => controllerRef.current?.resetOnlineScores() ?? false,
+    () => controllerRef.current?.resetOnlineScores() ?? Promise.resolve(false),
     [],
   );
 
@@ -83,8 +83,14 @@ export function useOnlineRoom(soundEnabled: boolean): UseOnlineRoomReturn {
     isConfigured: state.status !== "unconfigured",
     isSpectator: state.role === "spectator",
     isMyTurn,
-    canPlay: state.status === "connected" && isMyTurn,
-    canControlRoom: state.status === "connected" && isSeated,
+    canPlay: state.status === "connected" && isMyTurn && !state.isPendingAction,
+    canControlRoom: state.status === "connected" && isSeated && !state.isPendingAction,
+    opponentSeated: state.opponentSeated,
+    opponentConnected: state.opponentConnected,
+    myRematchRequested: state.myRematchRequested,
+    opponentRematchRequested: state.opponentRematchRequested,
+    myScoreResetRequested: state.myScoreResetRequested,
+    opponentScoreResetRequested: state.opponentScoreResetRequested,
     createRoom,
     joinRoom,
     leaveRoom,

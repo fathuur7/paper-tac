@@ -1,173 +1,174 @@
-import { generateRoomCode, isValidRoomCode, normalizeRoomCode } from "./roomCode";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { isValidRoomCode, normalizeRoomCode } from "./roomCode";
+import { canSubmitMoveLocally, detectSnapshotCue, shouldAcceptSnapshot } from "./roomRowMapper";
+import * as roomRpc from "./roomRpc";
+import type { RoomRpcResult } from "./roomRpc";
 import {
-  applyIncomingBroadcast,
-  applyOnlineMove,
-  applyOnlineNewGame,
-  applyOnlineResetScores,
-  createInitialRoomSnapshot,
-  type OnlineTransitionResult,
-  type ProtocolEventKind,
-} from "./roomProtocol";
-import {
-  createClientId,
-  createConnectingRoomState,
+  buildAuthoritativeRoomState,
   createIdleRoomState,
-  openRoomChannelSession,
-  type RoomChannelSession,
+  openAuthoritativeRoomSession,
+  type AuthoritativeRoomSession,
 } from "./roomSession";
-import { getSupabaseBrowserClient, isSupabaseConfigured } from "./supabaseClient";
+import {
+  getSupabaseBrowserClient,
+  isSupabaseConfigured,
+  resolveAuthenticatedClient,
+} from "./supabaseClient";
 import type { Player } from "@/types/game";
 import type {
+  ConnectionStatus,
+  OnlineRoomController,
   OnlineRoomSnapshot,
   OnlineRoomState,
-  RoomBroadcastEvent,
-  RoomRole,
+  RoomCueKind,
 } from "@/types/realtime";
 
-export interface OnlineRoomController {
-  readonly createRoom: () => string | null;
-  readonly joinRoom: (code: string) => string | null;
-  readonly leaveRoom: () => void;
-  readonly playOnlineCell: (index: number) => boolean;
-  readonly startOnlineNewGame: () => boolean;
-  readonly resetOnlineScores: () => boolean;
-  readonly dispose: () => void;
-}
+export type { OnlineRoomController } from "@/types/realtime";
 
 export function createOnlineRoomController(
   onStateChange: (nextState: OnlineRoomState) => void,
-  onCue: (event: ProtocolEventKind, actor?: Player) => void,
+  onCue: (event: RoomCueKind, actor?: Player) => void,
 ): OnlineRoomController {
   const configured = isSupabaseConfigured();
-  let clientId = "";
-  let session: RoomChannelSession | null = null;
-  let state: OnlineRoomState = createIdleRoomState("", configured);
+  let userId = "";
+  let status: ConnectionStatus = configured ? "idle" : "unconfigured";
+  let snapshot: OnlineRoomSnapshot | null = null;
+  let presentIds = new Set<string>();
+  let isPending = false;
+  let error: string | null = null;
+  let session: AuthoritativeRoomSession | null = null;
+  let token = 0;
 
-  const emit = (next: OnlineRoomState) => {
-    state = next;
-    onStateChange(next);
+  const emit = () => {
+    onStateChange(
+      snapshot
+        ? buildAuthoritativeRoomState(status, userId, snapshot, presentIds, isPending, error)
+        : { ...createIdleRoomState(userId, configured), status, errorMessage: error },
+    );
+  };
+
+  const applySnapshot = (incoming: OnlineRoomSnapshot): boolean => {
+    if (!shouldAcceptSnapshot(snapshot, incoming)) return false;
+    const prev = snapshot;
+    snapshot = incoming;
+    error = null;
+    emit();
+    const cue = detectSnapshotCue(prev, incoming);
+    if (cue.event !== "ignored" && cue.event !== "synced") onCue(cue.event, cue.actor);
+    return true;
   };
 
   const closeSession = () => {
-    const active = session;
+    token += 1;
+    session?.close();
     session = null;
-    if (active) active.close();
   };
 
-  const connect = (rawCode: string, preferredRole?: Player): string | null => {
-    const code = normalizeRoomCode(rawCode);
-    if (!isValidRoomCode(code)) {
-      emit({ ...state, errorMessage: "Enter a valid 6-character room code." });
+  const enterRoom = async (
+    runRpc: (client: SupabaseClient) => Promise<RoomRpcResult>,
+  ): Promise<string | null> => {
+    const auth = await resolveAuthenticatedClient();
+    if (!auth.ok) {
+      status = auth.unconfigured ? "unconfigured" : snapshot ? "error" : "idle";
+      error = auth.error;
+      emit();
       return null;
     }
-    const client = getSupabaseBrowserClient();
-    if (!client) {
-      emit({
-        ...state,
-        status: "unconfigured",
-        errorMessage: "Supabase Realtime is not configured.",
-      });
-      return null;
-    }
-    if (session?.roomCode === code) return code;
 
+    userId = auth.userId;
     closeSession();
-    if (!clientId) clientId = createClientId();
-    const initial = createInitialRoomSnapshot(code, "X");
-    emit(createConnectingRoomState(code, clientId, initial, preferredRole));
+    const activeToken = token;
+    status = "connecting";
+    error = null;
+    emit();
 
-    const activeId = clientId;
-    session = openRoomChannelSession(client, code, activeId, preferredRole, {
-      onStatus: (status, errorMessage) => emit({ ...state, status, errorMessage }),
-      onPresence: (summary) =>
-        emit({
-          ...state,
-          role: summary.role,
-          peerCount: summary.peerCount,
-          spectatorCount: summary.spectatorCount,
-          opponentConnected: summary.opponentConnected,
-        }),
-      onPeerJoin: () => {
-        if (state.snapshot && state.snapshot.revision > 0) {
-          session?.send({ type: "state_sync", senderId: activeId, snapshot: state.snapshot });
-        }
+    const res = await runRpc(auth.client);
+    if (activeToken !== token) return null;
+    if (!res.ok) {
+      status = "idle";
+      snapshot = null;
+      error = res.error;
+      emit();
+      return null;
+    }
+
+    snapshot = res.snapshot;
+    presentIds = new Set<string>([userId]);
+    isPending = false;
+    error = null;
+    emit();
+
+    session = openAuthoritativeRoomSession(auth.client, res.snapshot.roomCode, userId, {
+      onStatus: (nextStatus, nextError) => {
+        if (activeToken !== token) return;
+        status = nextStatus;
+        if (nextError !== null || nextStatus === "connected") error = nextError;
+        emit();
       },
-      onBroadcast: (payload) => {
-        const current = state.snapshot;
-        if (!current) return;
-        const outcome = applyIncomingBroadcast(current, payload);
-        if (outcome.shouldReplyWithSync) {
-          session?.send({ type: "state_sync", senderId: activeId, snapshot: current });
-          return;
-        }
-        if (outcome.needsSync) {
-          session?.send({ type: "sync_request", senderId: activeId });
-          return;
-        }
-        if (!outcome.accepted) return;
-        emit({ ...state, snapshot: outcome.snapshot });
-        onCue(outcome.event, outcome.actor);
+      onSnapshot: (incoming) => {
+        if (activeToken === token) applySnapshot(incoming);
+      },
+      onPresenceIds: (nextIds) => {
+        if (activeToken !== token) return;
+        presentIds = nextIds;
+        emit();
       },
     });
-    return code;
+    return res.snapshot.roomCode;
   };
 
-  const commitLocal = (
-    transition: (snap: OnlineRoomSnapshot, role: Player) => OnlineTransitionResult,
-    buildEvent: (snap: OnlineRoomSnapshot, role: Player, senderId: string) => RoomBroadcastEvent,
-  ): boolean => {
-    const current = state.snapshot;
-    const role: RoomRole | null = state.role;
-    if (!current || (role !== "X" && role !== "O") || state.status !== "connected") {
+  const runAction = async (
+    runRpc: (client: SupabaseClient, roomCode: string) => Promise<RoomRpcResult>,
+  ): Promise<boolean> => {
+    const client = getSupabaseBrowserClient();
+    if (!client || !snapshot || status !== "connected" || isPending) return false;
+    const activeToken = token;
+    isPending = true;
+    error = null;
+    emit();
+
+    const res = await runRpc(client, snapshot.roomCode);
+    if (activeToken !== token) return false;
+    isPending = false;
+    if (!res.ok) {
+      error = res.error;
+      emit();
       return false;
     }
-    const outcome = transition(current, role);
-    if (!outcome.accepted) return false;
-    emit({ ...state, snapshot: outcome.snapshot });
-    session?.send(buildEvent(outcome.snapshot, role, clientId));
-    onCue(outcome.event, outcome.actor);
+    if (!applySnapshot(res.snapshot)) emit();
     return true;
   };
 
   return {
-    createRoom: () => connect(generateRoomCode(), "X"),
-    joinRoom: (code) => connect(code),
-    leaveRoom: () => {
+    createRoom: () => enterRoom((client) => roomRpc.rpcCreateRoom(client)),
+    joinRoom: (rawCode) => {
+      const code = normalizeRoomCode(rawCode);
+      if (!isValidRoomCode(code)) {
+        error = "Enter a valid 6-character room code.";
+        emit();
+        return Promise.resolve(null);
+      }
+      if (session?.roomCode === code && snapshot?.roomCode === code) return Promise.resolve(code);
+      return enterRoom((client) => roomRpc.rpcJoinRoom(client, code));
+    },
+    leaveRoom: async () => {
+      const activeCode = snapshot?.roomCode ?? session?.roomCode ?? null;
       closeSession();
-      emit(createIdleRoomState(clientId, configured));
+      snapshot = null;
+      presentIds = new Set<string>();
+      isPending = false;
+      status = configured ? "idle" : "unconfigured";
+      error = null;
+      emit();
+      const client = getSupabaseBrowserClient();
+      if (activeCode && client) await roomRpc.rpcLeaveRoom(client, activeCode);
     },
     playOnlineCell: (index) =>
-      commitLocal(
-        (snap, role) => applyOnlineMove(snap, role, index),
-        (snap, role, senderId) => ({
-          type: "move",
-          senderId,
-          revision: snap.revision,
-          index,
-          player: role,
-        }),
-      ),
-    startOnlineNewGame: () =>
-      commitLocal(
-        (snap, role) => applyOnlineNewGame(snap, role),
-        (snap, role, senderId) => ({
-          type: "new_game",
-          senderId,
-          revision: snap.revision,
-          startingPlayer: snap.game.startingPlayer,
-          actor: role,
-        }),
-      ),
-    resetOnlineScores: () =>
-      commitLocal(
-        (snap, role) => applyOnlineResetScores(snap, role),
-        (snap, role, senderId) => ({
-          type: "reset_scores",
-          senderId,
-          revision: snap.revision,
-          actor: role,
-        }),
-      ),
+      canSubmitMoveLocally(snapshot, userId, index)
+        ? runAction((client, code) => roomRpc.rpcPlayMove(client, code, index))
+        : Promise.resolve(false),
+    startOnlineNewGame: () => runAction((client, code) => roomRpc.rpcStartNewGame(client, code)),
+    resetOnlineScores: () => runAction((client, code) => roomRpc.rpcResetRoomScores(client, code)),
     dispose: closeSession,
   };
 }

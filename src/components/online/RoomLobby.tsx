@@ -10,6 +10,7 @@ import { entranceItemVariants, staggerContainerVariants } from "@/motion/variant
 
 interface RoomLobbyProps {
   readonly initialCode?: string;
+  readonly isBusy: boolean;
   readonly errorMessage: string | null;
   readonly onCreateRoom: () => void;
   readonly onJoinRoom: (code: string) => void;
@@ -17,6 +18,7 @@ interface RoomLobbyProps {
 
 export function RoomLobby({
   initialCode,
+  isBusy,
   errorMessage,
   onCreateRoom,
   onJoinRoom,
@@ -79,10 +81,11 @@ export function RoomLobby({
             <button
               type="button"
               onClick={onCreateRoom}
+              disabled={isBusy}
               className="stock-btn stock-btn--primary"
             >
               <GlobeIcon />
-              <span>Create room</span>
+              <span>{isBusy ? "Opening room" : "Create room"}</span>
             </button>
           </div>
         </motion.section>
@@ -113,14 +116,15 @@ export function RoomLobby({
                 placeholder="K7M4P2"
                 aria-invalid={activeError ? "true" : undefined}
                 aria-describedby="online-room-code-helper"
+                disabled={isBusy}
                 className="stock-input stock-input--code sm:w-44"
               />
               <button
                 type="submit"
-                disabled={codeInput.length === 0}
+                disabled={isBusy || codeInput.length === 0}
                 className="stock-btn shrink-0"
               >
-                Join room
+                {isBusy ? "Joining" : "Join room"}
               </button>
             </div>
             <p

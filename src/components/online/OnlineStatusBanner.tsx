@@ -10,6 +10,7 @@ import type { MarkPackId } from "@/types/theme";
 interface OnlineStatusBannerProps {
   readonly status: ConnectionStatus;
   readonly role: RoomRole | null;
+  readonly opponentSeated: boolean;
   readonly opponentConnected: boolean;
   readonly currentPlayer: Player;
   readonly result: WinResult;
@@ -21,6 +22,7 @@ interface OnlineStatusBannerProps {
 function getOnlineTurnStatus(
   status: ConnectionStatus,
   role: RoomRole | null,
+  opponentSeated: boolean,
   opponentConnected: boolean,
   currentPlayer: Player,
   result: WinResult,
@@ -69,19 +71,30 @@ function getOnlineTurnStatus(
     };
   }
   if (currentPlayer === role) {
-    return {
-      title: "Your turn",
-      detail: opponentConnected
+    const detail = !opponentSeated
+      ? "Place an opening mark now, or share the invite link above."
+      : opponentConnected
         ? "Pick any open tile on the board, or press keys 1 to 9."
-        : "Place an opening mark now, or share the invite link above.",
+        : "Opponent is offline with their seat held. You can still place your mark.";
+    return { title: "Your turn", detail, accentPlayer: currentPlayer };
+  }
+  if (!opponentSeated) {
+    return {
+      title: "Waiting for Player 2",
+      detail: "Share the room code or invite link above so your opponent can join.",
+      accentPlayer: currentPlayer,
+    };
+  }
+  if (!opponentConnected) {
+    return {
+      title: "Opponent offline",
+      detail: "Their seat is held until they reconnect or leave the room.",
       accentPlayer: currentPlayer,
     };
   }
   return {
-    title: opponentConnected ? "Opponent turn" : "Waiting for opponent",
-    detail: opponentConnected
-      ? "Waiting for the other player to place a mark."
-      : "Share the room code or invite link above so your opponent can join.",
+    title: "Opponent turn",
+    detail: "Waiting for the other player to place a mark.",
     accentPlayer: currentPlayer,
   };
 }
@@ -89,6 +102,7 @@ function getOnlineTurnStatus(
 export function OnlineStatusBanner({
   status,
   role,
+  opponentSeated,
   opponentConnected,
   currentPlayer,
   result,
@@ -99,6 +113,7 @@ export function OnlineStatusBanner({
   const turn = getOnlineTurnStatus(
     status,
     role,
+    opponentSeated,
     opponentConnected,
     currentPlayer,
     result,
@@ -113,7 +128,7 @@ export function OnlineStatusBanner({
       : turn.accentPlayer === "O"
         ? "text-p2-ink"
         : "text-ink-2";
-  const statusKey = `${result.winner ?? currentPlayer}-${status}-${role ?? "none"}-${opponentConnected ? "ready" : "wait"}`;
+  const statusKey = `${result.winner ?? currentPlayer}-${status}-${role ?? "none"}-${opponentSeated ? "seated" : "open"}-${opponentConnected ? "online" : "offline"}`;
 
   return (
     <div role="status" aria-live="polite" className="min-h-16">
