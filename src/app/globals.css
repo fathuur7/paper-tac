@@ -7,6 +7,7 @@
 @import "../styles/base.css" layer(base);
 @import "../styles/controls.css";
 @import "../styles/board.css";
+@import "../styles/online.css";
 
 body {
   background-color: var(--color-paper);
@@ -89,7 +90,12 @@ body {
   }
 
   .brand-mark {
+    min-height: 40px;
     font-size: var(--text-md);
+  }
+
+  .brand-label {
+    display: none;
   }
 
   .nav-links {
@@ -99,5 +105,11 @@ body {
   .nav-link {
     padding: 0 var(--space-xs);
     font-size: var(--text-xs);
+  }
+}
+
+@media (max-width: 22rem) {
+  .nav-link {
+    padding: 0 var(--space-2xs);
   }
 }

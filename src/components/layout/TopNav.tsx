@@ -7,6 +7,7 @@ import { usePreferences } from "@/hooks/usePreferences";
 
 const NAV_ITEMS = [
   { href: "/", label: "Play" },
+  { href: "/online", label: "Online" },
   { href: "/customize", label: "Customize" },
   { href: "/rules", label: "Rules" },
 ] as const;
@@ -20,7 +21,7 @@ export function TopNav() {
       <div className="container top-nav-inner">
         <Link href="/" className="brand-mark" aria-label="Paper Tac home">
           <BrandGridIcon />
-          <span>Paper Tac</span>
+          <span className="brand-label">Paper Tac</span>
         </Link>
 
         <nav className="nav-links" aria-label="Primary navigation">

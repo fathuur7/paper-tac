@@ -1,0 +1,150 @@
+/* Hallmark · shape: app screen · genre: playful · theme: Hum (deal 2/3, seed tic-tac-toe-react-next-game-4479·be878705·2026-12-21·r0)
+ * nav: top bar (Play, Customize, Rules) · signature: tactile 3x3 card-stock game board · states: empty, active, win, draw
+ * axes: light/rounded-sans/chromatic-yellow · posture: full-palette · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: R, trimmed extra chrome so the 3x3 card-stock board and scoreboard stay visible in one viewport */
+.stock-input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-md);
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: var(--radius-input);
+  background-color: var(--color-card);
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.4;
+  transition: background-color var(--dur-micro) var(--ease-snap),
+    color var(--dur-micro) var(--ease-snap);
+}
+
+.stock-input::placeholder {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.stock-input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.stock-input:disabled {
+  background-color: var(--color-paper-2);
+  color: var(--color-muted);
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.stock-input--code {
+  font-family: var(--font-outlier);
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.room-header-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.room-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.room-code-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+
+.room-code-value {
+  font-family: var(--font-outlier);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.room-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.room-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 32px;
+  padding: 0 var(--space-sm);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-paper-2);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.room-role-badge[data-role="X"] {
+  background-color: var(--color-p1-bg);
+  color: var(--color-p1-ink);
+  border-color: var(--color-p1-edge);
+}
+
+.room-role-badge[data-role="O"] {
+  background-color: var(--color-p2-bg);
+  color: var(--color-p2-ink);
+  border-color: var(--color-p2-edge);
+}
+
+.room-role-badge[data-role="spectator"] {
+  background-color: var(--color-paper-2);
+  color: var(--color-ink-2);
+  border-color: var(--color-rule);
+}
+
+.room-status-text {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.room-status-text[data-tone="live"] {
+  color: var(--color-win-ink);
+}
+
+.room-status-text[data-tone="error"] {
+  color: var(--color-error);
+}
+
+.online-helper {
+  min-height: 1lh;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.online-helper[data-tone="error"] {
+  color: var(--color-error);
+}
+
+.env-code {
+  display: inline-block;
+  padding: var(--space-3xs) var(--space-xs);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--space-xs);
+  background-color: var(--color-card);
+  color: var(--color-ink);
+  font-family: var(--font-outlier);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
